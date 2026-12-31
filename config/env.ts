@@ -16,6 +16,7 @@ export const env = {
   app: {
     env: process.env.NODE_ENV,
     url: process.env.APP_URL,
+    sessionSecret: process.env.SESSION_SECRET,
   },
 } as const;
 
@@ -23,6 +24,7 @@ export function validateEnv(): void {
   const required = {
     GENUKA_CLIENT_ID: env.genuka.clientId,
     GENUKA_CLIENT_SECRET: env.genuka.clientSecret,
+    SESSION_SECRET: env.app.sessionSecret,
     GENUKA_REDIRECT_URI: env.genuka.redirectUri,
     DB_HOST: env.database.host,
     DB_PORT: env.database.port,
