@@ -3,26 +3,21 @@ import type { WebhookEvent } from '~~/types/company';
 
 export default defineEventHandler(async (event) => {
   try {
-    // Parse webhook payload
-    const body = await readBody<WebhookEvent>(event);
+    const body = readSignedWebhook((await readRawBody(event)) ?? '') as WebhookEvent | null;
 
-    // Validate payload
-    if (!body || !body.type || !body.company_id) {
+    if (!body) {
       throw createError({
-        statusCode: 400,
-        statusMessage: 'Bad Request',
-        message: 'Invalid webhook payload: type and company_id are required',
+        statusCode: 401,
+        statusMessage: 'Unauthorized',
+        message: 'Invalid signature',
       });
     }
 
     console.log('Webhook received:', {
       type: body.type,
       companyId: body.company_id,
-      timestamp: body.timestamp,
     });
 
-    // TODO: Verify webhook signature to ensure it's from Genuka
-    
     await processWebhook(body);
 
     // Return success response
